@@ -111,6 +111,8 @@ export interface CardConfig {
   detect_leaks?: boolean;
   /** Show several blinds of a room as one icon (default true). */
   group_covers?: boolean;
+  /** Show several windows/doors of a room as one icon (default true). */
+  group_openings?: boolean;
   /** Highlight a room when a window is open while heating/cooling runs (default true). */
   window_warning?: boolean;
   /** Show the target temperature of thermostats/ACs next to the value (default true). */

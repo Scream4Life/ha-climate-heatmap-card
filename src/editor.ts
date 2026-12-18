@@ -420,6 +420,7 @@ class ClimateHeatmapCardEditor extends LitElement {
       auto_detect: c.auto_detect ?? true,
       detect_covers: c.detect_covers ?? true,
       group_covers: c.group_covers ?? true,
+      group_openings: c.group_openings ?? true,
       detect_leaks: c.detect_leaks ?? true,
       include_floors: c.include_floors ?? [],
       include_areas: c.include_areas ?? [],
@@ -428,6 +429,7 @@ class ClimateHeatmapCardEditor extends LitElement {
       { name: "auto_detect", helper: "auto_detect_helper", selector: { boolean: {} } },
       { name: "detect_covers", helper: "detect_covers_helper", selector: { boolean: {} } },
       { name: "group_covers", helper: "group_covers_helper", selector: { boolean: {} } },
+      { name: "group_openings", helper: "group_openings_helper", selector: { boolean: {} } },
       { name: "detect_leaks", helper: "detect_leaks_helper", selector: { boolean: {} } },
       { name: "include_floors", helper: "include_floors_helper", selector: { floor: { multiple: true } } },
       { name: "include_areas", helper: "include_areas_helper", selector: { area: { multiple: true } } },
@@ -462,6 +464,7 @@ class ClimateHeatmapCardEditor extends LitElement {
           if (!same(v.auto_detect, filterData.auto_detect)) n.auto_detect = v.auto_detect ? undefined : false;
           if (!same(v.detect_covers, filterData.detect_covers)) n.detect_covers = v.detect_covers ? undefined : false;
           if (!same(v.group_covers, filterData.group_covers)) n.group_covers = v.group_covers ? undefined : false;
+          if (!same(v.group_openings, filterData.group_openings)) n.group_openings = v.group_openings ? undefined : false;
           if (!same(v.detect_leaks, filterData.detect_leaks)) n.detect_leaks = v.detect_leaks ? undefined : false;
           if (!same(v.include_floors, filterData.include_floors)) n.include_floors = v.include_floors?.length ? v.include_floors : undefined;
           if (!same(v.include_areas, filterData.include_areas)) n.include_areas = v.include_areas?.length ? v.include_areas : undefined;

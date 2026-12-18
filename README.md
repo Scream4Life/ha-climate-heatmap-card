@@ -17,7 +17,7 @@ It works **without any configuration**: rooms, floors, sensors and devices are t
 - **Temperature, humidity and CO₂** with a switch, colour steps you can change globally or per room
 - **Heaters** filled by valve opening, glowing while heating; the valve sensor is found automatically
 - **Air conditioners** filled by fan speed, coloured by mode, “A” for auto
-- **Fans, windows/doors and blinds** – several blinds of a room are combined into one icon (tap to show them all)
+- **Fans, windows/doors and blinds** – several windows/doors or blinds of a room are combined into one icon (tap to show them all); the window group turns red as soon as one is open
 - **Leak sensors**: shown as a drop in the humidity view; when water is detected the tile flashes red in every view
 - **Open window warning**: the tile flashes red when a window is open while the room is heated or cooled
 - **Target temperature** of the running thermostats, small and grey next to the value
@@ -120,6 +120,7 @@ All options are optional.
 | `auto_detect` | bool | `true` | Detect sensors and devices from the areas |
 | `detect_covers` | bool | `true` | Detect blinds/shutters/garage doors |
 | `group_covers` | bool | `true` | Combine several blinds of a room into one icon |
+| `group_openings` | bool | `true` | Combine several windows/doors of a room into one icon (red when one is open) |
 | `detect_leaks` | bool | `true` | Detect water leak sensors (moisture) |
 | `include_floors` / `exclude_floors` | list | – | Floor ids to show / hide |
 | `include_areas` / `exclude_areas` | list | – | Area ids to show (in this order) / hide |

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0
+
+### New
+- **Windows and doors grouped per room**: several windows/doors of a room are shown as one icon with the count. As soon as one is open the group turns red and shows how many are open (e.g. `2/3`). A tap shows them all, like the blinds group.
+- Card option `group_openings` (default `true`); editor: *Rooms → Group windows and doors per room*.
+
 ## 0.6.0
 
 ### New

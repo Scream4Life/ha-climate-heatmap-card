@@ -14,7 +14,7 @@ Die Karte funktioniert **ohne Konfiguration**: Räume, Etagen, Sensoren und Ger�
 - **Temperatur, Feuchte und CO₂** mit Umschalter; Farbstufen global oder pro Raum einstellbar
 - **Heizkörper** gefüllt nach Ventilöffnung, leuchten beim Heizen; der Ventilsensor wird automatisch gefunden
 - **Klimaanlagen** gefüllt nach Lüfterstufe, gefärbt nach Modus, „A“ bei Automatik
-- **Lüfter, Fenster/Türen und Rollos** – mehrere Rollos eines Raums werden zu einem Symbol zusammengefasst (Tippen zeigt alle)
+- **Lüfter, Fenster/Türen und Rollos** – mehrere Fenster/Türen bzw. Rollos eines Raums werden zu einem Symbol zusammengefasst (Tippen zeigt alle); die Fenster-Gruppe wird rot, sobald eins offen ist
 - **Leckagesensoren**: in der Feuchte-Ansicht als Tropfen; bei Wasser blinkt die Kachel in jeder Ansicht rot
 - **Warnung bei offenem Fenster**: Die Kachel blinkt rot, wenn ein Fenster offen ist, während geheizt oder gekühlt wird
 - **Solltemperatur** der laufenden Thermostate, klein und grau neben dem Istwert

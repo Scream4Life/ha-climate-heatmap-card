@@ -347,6 +347,41 @@ class ClimateHeatmapCard extends LitElement {
     });
   }
 
+  /** All windows/doors of a room as one icon (red if any is open); a tap shows the single ones. */
+  private _openings(room: Room) {
+    const list = room.openings;
+    if (list.length <= 1 || this._config.group_openings === false) return list.map((o) => this._opening(o));
+    const key = "o:" + room.id;
+    const expanded = this._openCovers.has(key);
+    const openCount = list.filter((o) => this.hass.states[o]?.state === "on").length;
+    const doors = list.every((o) => this.hass.states[o]?.attributes?.device_class === "door");
+    const icon = expanded
+      ? "mdi:chevron-left"
+      : doors
+      ? openCount ? "mdi:door-open" : "mdi:door-closed"
+      : openCount ? "mdi:window-open-variant" : "mdi:window-closed-variant";
+    const toggle = () => {
+      const s = new Set(this._openCovers);
+      s.has(key) ? s.delete(key) : s.add(key);
+      this._openCovers = s;
+    };
+    const names = list.map((o) => {
+      const st = this.hass.states[o];
+      return `${st?.attributes?.friendly_name || o}: ${st?.state === "on" ? this._t("open") : this._t("closed")}`;
+    });
+    const group = this._box({
+      entity: list[0],
+      icon: this._icon(icon, openCount || expanded ? "#ffffff" : "rgba(255,255,255,0.40)"),
+      background: expanded ? "rgba(255,255,255,0.22)" : openCount ? "#E53935" : "rgba(255,255,255,0.12)",
+      glow: openCount && !expanded ? "0 0 8px 2px rgba(229,57,53,0.9)" : undefined,
+      label: expanded ? undefined : openCount ? `${openCount}/${list.length}` : String(list.length),
+      title: names.join("\n"),
+      tap: toggle,
+      cls: expanded ? "grp open" : "grp",
+    });
+    return expanded ? [group, ...list.map((o) => this._opening(o))] : [group];
+  }
+
   private _opening(entity: string) {
     const s = this.hass.states[entity];
     const open = s?.state === "on";
@@ -406,12 +441,12 @@ class ClimateHeatmapCard extends LitElement {
   private _covers(room: Room) {
     const list = room.covers;
     if (list.length <= 1 || this._config.group_covers === false) return list.map((c) => this._cover(c));
-    const open = this._openCovers.has(room.id);
+    const open = this._openCovers.has("c:" + room.id);
     const avg = list.reduce((a, c) => a + this._covered(c), 0) / list.length;
     const moving = list.some((c) => ["opening", "closing"].includes(this.hass.states[c]?.state));
     const toggle = () => {
       const s = new Set(this._openCovers);
-      s.has(room.id) ? s.delete(room.id) : s.add(room.id);
+      s.has("c:" + room.id) ? s.delete("c:" + room.id) : s.add("c:" + room.id);
       this._openCovers = s;
     };
     const group = this._box({
@@ -679,7 +714,7 @@ class ClimateHeatmapCard extends LitElement {
       <div class="inds">
         ${this._ventilation(room, metric)} ${room.heaters.map((h) => this._heater(h.entity, h.valve))}
         ${room.climates.map((c) => this._ac(c))} ${room.fans.map((f) => this._fan(f))}
-        ${room.indicators.map((i) => this._indicator(i))} ${room.openings.map((o) => this._opening(o))}
+        ${room.indicators.map((i) => this._indicator(i))} ${this._openings(room)}
         ${this._covers(room)} ${room.leaks.map((l) => this._leak(l, metric))}
       </div>
     </div>`;
