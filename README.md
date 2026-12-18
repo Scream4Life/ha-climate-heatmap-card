@@ -96,6 +96,51 @@ extras:
         color: "#29B6F6"
 ```
 
+## iPhone widgets
+
+The heatmap also works as an iPhone home screen widget. There are two ways:
+
+| | Scriptable | Claude widget (beta) |
+|---|---|---|
+| What you need | the free [Scriptable](https://scriptable.app) app, a Home Assistant long-lived token | the Claude app with a plan that includes home screen widgets (beta), iOS 26.4 or later, Home Assistant connected to Claude |
+| Setup | copy a script, adjust a few lines | describe the widget in a chat – Claude builds it |
+| Updates | about every 10 minutes (iOS decides), tap reloads | about every 30 minutes (iOS decides) |
+| Tap | refreshes and opens the dashboard in the Home Assistant app | opens a web link (see the tip below) |
+
+### Scriptable
+
+<img src="docs/images/widget-scriptable.png" width="360" alt="Scriptable widget">
+
+1. Install [Scriptable](https://scriptable.app) from the App Store.
+2. Create a new script and paste [`examples/scriptable/climate-heatmap-widget.js`](examples/scriptable/climate-heatmap-widget.js).
+3. Adjust the `CONFIG` block at the top: your Home Assistant address(es) (local first, then remote), the dashboard to open on tap, and your rooms with their sensor entities. The colour steps are the card defaults – copy your own thresholds there if you changed them.
+4. Run the script once in Scriptable. It asks for a **long-lived access token** (Home Assistant: *Profile → Security → Long-lived access tokens*) and keeps it in the iOS Keychain.
+5. Add a Scriptable widget to the home screen (small, medium or large), long-press it → *Edit widget* → choose the script. Optional **parameter**: `temp` (default), `hum` or `co2`.
+
+All values are fetched with a single request to `/api/template`. If Home Assistant can't be reached, the last values are shown with the time in orange (large widget).
+
+### Claude widget (beta)
+
+<img src="docs/images/widget-claude.png" width="360" alt="Claude widget">
+
+1. Connect Home Assistant to Claude (for example with the [ha-mcp](https://github.com/homeassistant-ai/ha-mcp) server) so Claude can read your sensors.
+2. In the Claude app on your iPhone, ask for the widget, for example:
+
+   > Build me an iPhone widget “Climate heatmap” that shows temperature, humidity and CO₂ of my rooms from Home Assistant, coloured like the climate heatmap card on my dashboard `dashboard-climate`. Medium size: Living room, Office, Kids room and Bedroom as 2×2 tiles. A tap should open the dashboard.
+
+3. Claude reads the card configuration and your sensors, builds the widget and shows a preview. Ask for changes in the same chat (“temperature larger, humidity grey”, …).
+4. Add it to the home screen: long-press → *Edit* → *Add widget* → *Claude* → choose the widget.
+
+**Tip – open the Home Assistant app on tap:** a widget can only open `https` links. Put a small redirect page into `config/www/climate.html` and let the widget open `https://<your-ha-address>/local/climate.html`:
+
+```html
+<!doctype html><meta charset="utf-8"><title>Climate</title>
+<script>location.href = "homeassistant://navigate/dashboard-climate";</script>
+<a href="homeassistant://navigate/dashboard-climate">Open Home Assistant</a>
+```
+
+Files in `config/www` can be opened without login by anyone who knows the address – the page only contains the redirect, no data.
+
 ## Configuration
 
 All options are optional.

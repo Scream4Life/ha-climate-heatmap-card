@@ -53,6 +53,51 @@ Karte über die Kartenauswahl hinzufügen („Climate Heatmap Card“). Sie star
 | **Schwellwerte** | Farbstufen je Messgröße („unter X“ mit zwei Verlaufsfarben), Stufen hinzufügen/löschen, auf Standard zurücksetzen |
 | **Sonstiges** | Zusätzliche Kacheln mit eigenen Sensoren und Indikatoren |
 
+## iPhone-Widgets
+
+Die Heatmap gibt es auch als Widget für den iPhone-Homescreen, auf zwei Wegen:
+
+| | Scriptable | Claude-Widget (Beta) |
+|---|---|---|
+| Voraussetzung | kostenlose App [Scriptable](https://scriptable.app), ein langlebiges Zugangstoken aus Home Assistant | Claude-App mit einem Plan, der Homescreen-Widgets (Beta) enthält, iOS 26.4 oder neuer, Home Assistant mit Claude verbunden |
+| Einrichtung | Script kopieren, ein paar Zeilen anpassen | Widget im Chat beschreiben – Claude baut es |
+| Aktualisierung | etwa alle 10 Minuten (iOS entscheidet), Tippen lädt neu | etwa alle 30 Minuten (iOS entscheidet) |
+| Tippen | lädt neu und öffnet das Dashboard in der Home-Assistant-App | öffnet einen Web-Link (siehe Tipp unten) |
+
+### Scriptable
+
+<img src="docs/images/widget-scriptable.png" width="360" alt="Scriptable-Widget">
+
+1. [Scriptable](https://scriptable.app) aus dem App Store installieren.
+2. Neues Script anlegen und [`examples/scriptable/climate-heatmap-widget.js`](examples/scriptable/climate-heatmap-widget.js) hineinkopieren.
+3. Oben im Block `CONFIG` anpassen: Adresse(n) von Home Assistant (zuerst lokal, dann von unterwegs), das Dashboard, das beim Tippen aufgeht, und deine Räume mit ihren Sensoren. Die Farbstufen sind die Standardwerte der Karte – eigene Schwellwerte dort übernehmen.
+4. Das Script einmal in Scriptable starten. Es fragt nach einem **langlebigen Zugangstoken** (Home Assistant: *Profil → Sicherheit → Langlebige Zugangstoken*) und speichert es im iOS-Schlüsselbund.
+5. Ein Scriptable-Widget auf den Homescreen legen (klein, mittel oder groß), lange drücken → *Widget bearbeiten* → das Script wählen. Optionaler **Parameter**: `temp` (Standard), `hum` oder `co2`.
+
+Alle Werte kommen mit einer einzigen Anfrage über `/api/template`. Ist Home Assistant nicht erreichbar, zeigt das Widget die letzten Werte und im großen Widget die Uhrzeit in Orange.
+
+### Claude-Widget (Beta)
+
+<img src="docs/images/widget-claude.png" width="360" alt="Claude-Widget">
+
+1. Home Assistant mit Claude verbinden (zum Beispiel über den Server [ha-mcp](https://github.com/homeassistant-ai/ha-mcp)), damit Claude deine Sensoren lesen kann.
+2. In der Claude-App auf dem iPhone das Widget beschreiben, zum Beispiel:
+
+   > Baue mir ein iPhone-Widget „Klima-Heatmap“, das Temperatur, Feuchte und CO₂ meiner Räume aus Home Assistant zeigt, eingefärbt wie die Climate-Heatmap-Karte auf meinem Dashboard `dashboard-temperatur`. Mittlere Größe: Wohnzimmer, Büro, Kinderzimmer und Schlafzimmer als 2×2-Kacheln. Tippen soll das Dashboard öffnen.
+
+3. Claude liest die Kartenkonfiguration und deine Sensoren, baut das Widget und zeigt eine Vorschau. Änderungen wünschst du dir im selben Chat („Temperatur größer, Feuchte grau“ …).
+4. Auf den Homescreen legen: lange drücken → *Bearbeiten* → *Widget hinzufügen* → *Claude* → Widget auswählen.
+
+**Tipp – beim Tippen die Home-Assistant-App öffnen:** Ein Widget darf nur `https`-Links öffnen. Lege eine kleine Weiterleitungsseite als `config/www/klima.html` an und lass das Widget `https://<deine-ha-adresse>/local/klima.html` öffnen:
+
+```html
+<!doctype html><meta charset="utf-8"><title>Klima</title>
+<script>location.href = "homeassistant://navigate/dashboard-temperatur";</script>
+<a href="homeassistant://navigate/dashboard-temperatur">Home Assistant öffnen</a>
+```
+
+Dateien in `config/www` kann jeder ohne Anmeldung abrufen, der die Adresse kennt – die Seite enthält nur die Weiterleitung, keine Daten.
+
 ## Lizenz
 
 [MIT](LICENSE)
