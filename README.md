@@ -18,6 +18,7 @@ It works **without any configuration**: rooms, floors, sensors and devices are t
 - **Heaters** filled by valve opening, glowing while heating; the valve sensor is found automatically
 - **Air conditioners** filled by fan speed, coloured by mode, “A” for auto
 - **Fans, windows/doors and blinds** – several blinds of a room are combined into one icon (tap to show them all)
+- **Leak sensors**: shown as a drop in the humidity view; when water is detected the tile flashes red in every view
 - **Open window warning**: the tile flashes red when a window is open while the room is heated or cooled
 - **Target temperature** of the running thermostats, small and grey next to the value
 - **Trend arrow**: shows the recent direction (last 20 minutes) or, if nothing moved recently, the change within the last hour
@@ -119,6 +120,7 @@ All options are optional.
 | `auto_detect` | bool | `true` | Detect sensors and devices from the areas |
 | `detect_covers` | bool | `true` | Detect blinds/shutters/garage doors |
 | `group_covers` | bool | `true` | Combine several blinds of a room into one icon |
+| `detect_leaks` | bool | `true` | Detect water leak sensors (moisture) |
 | `include_floors` / `exclude_floors` | list | – | Floor ids to show / hide |
 | `include_areas` / `exclude_areas` | list | – | Area ids to show (in this order) / hide |
 | `rooms` | map | – | Per-room settings, key = area id (see below) |
@@ -137,7 +139,7 @@ All options are optional.
 | `temperature`, `humidity`, `co2` | Sensor entities (`""` switches a detected one off) |
 | `absolute_humidity` | Sensor with the absolute humidity (otherwise calculated) |
 | `heaters` | Thermostats; entries can be `{entity, valve}` to set the valve sensor |
-| `climates`, `fans`, `openings`, `covers` | Air conditioners, fans (fan or switch), windows/doors, blinds |
+| `climates`, `fans`, `openings`, `covers`, `leaks` | Air conditioners, fans (fan or switch), windows/doors, blinds, leak sensors |
 | `extra` | Extra values: entity or `{entity, name}` |
 | `indicators` | Extra icons: entity or `{entity, icon, name, color, active_states}` |
 | `metrics` | Metrics the room is shown for, e.g. `[temperature]` |

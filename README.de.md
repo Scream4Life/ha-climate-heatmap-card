@@ -15,6 +15,7 @@ Die Karte funktioniert **ohne Konfiguration**: Räume, Etagen, Sensoren und Ger�
 - **Heizkörper** gefüllt nach Ventilöffnung, leuchten beim Heizen; der Ventilsensor wird automatisch gefunden
 - **Klimaanlagen** gefüllt nach Lüfterstufe, gefärbt nach Modus, „A“ bei Automatik
 - **Lüfter, Fenster/Türen und Rollos** – mehrere Rollos eines Raums werden zu einem Symbol zusammengefasst (Tippen zeigt alle)
+- **Leckagesensoren**: in der Feuchte-Ansicht als Tropfen; bei Wasser blinkt die Kachel in jeder Ansicht rot
 - **Warnung bei offenem Fenster**: Die Kachel blinkt rot, wenn ein Fenster offen ist, während geheizt oder gekühlt wird
 - **Solltemperatur** der laufenden Thermostate, klein und grau neben dem Istwert
 - **Trendpfeil**: zeigt die aktuelle Richtung (letzte 20 Minuten) oder, wenn sich dort nichts getan hat, die Änderung in der letzten Stunde

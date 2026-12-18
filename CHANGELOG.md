@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0
+
+### New
+- **Leak sensors**: water sensors (`binary_sensor` with device class *moisture*) of an area are detected automatically. In the humidity view they show as a drop (dry) or with “?” (state unknown). When water is detected they appear in every view as a red, pulsing drop and the whole tile flashes red.
+- Room option `leaks` (list of sensors), card option `detect_leaks` (default `true`); editor: *Rooms → Detect leak sensors* and a field per room.
+
 ## 0.5.1
 
 ### New

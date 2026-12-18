@@ -31,7 +31,7 @@ const METRIC_DC: Record<Metric, string> = {
   co2: "carbon_dioxide",
 };
 const STEP_DELTA: Record<Metric, number> = { temperature: 2, humidity: 10, co2: 200 };
-const LIST_KEYS = ["heaters", "climates", "fans", "openings", "covers"] as const;
+const LIST_KEYS = ["heaters", "climates", "fans", "openings", "covers", "leaks"] as const;
 
 type Tab = "general" | "rooms" | "thresholds" | "other";
 
@@ -420,6 +420,7 @@ class ClimateHeatmapCardEditor extends LitElement {
       auto_detect: c.auto_detect ?? true,
       detect_covers: c.detect_covers ?? true,
       group_covers: c.group_covers ?? true,
+      detect_leaks: c.detect_leaks ?? true,
       include_floors: c.include_floors ?? [],
       include_areas: c.include_areas ?? [],
     };
@@ -427,6 +428,7 @@ class ClimateHeatmapCardEditor extends LitElement {
       { name: "auto_detect", helper: "auto_detect_helper", selector: { boolean: {} } },
       { name: "detect_covers", helper: "detect_covers_helper", selector: { boolean: {} } },
       { name: "group_covers", helper: "group_covers_helper", selector: { boolean: {} } },
+      { name: "detect_leaks", helper: "detect_leaks_helper", selector: { boolean: {} } },
       { name: "include_floors", helper: "include_floors_helper", selector: { floor: { multiple: true } } },
       { name: "include_areas", helper: "include_areas_helper", selector: { area: { multiple: true } } },
     ];
@@ -460,6 +462,7 @@ class ClimateHeatmapCardEditor extends LitElement {
           if (!same(v.auto_detect, filterData.auto_detect)) n.auto_detect = v.auto_detect ? undefined : false;
           if (!same(v.detect_covers, filterData.detect_covers)) n.detect_covers = v.detect_covers ? undefined : false;
           if (!same(v.group_covers, filterData.group_covers)) n.group_covers = v.group_covers ? undefined : false;
+          if (!same(v.detect_leaks, filterData.detect_leaks)) n.detect_leaks = v.detect_leaks ? undefined : false;
           if (!same(v.include_floors, filterData.include_floors)) n.include_floors = v.include_floors?.length ? v.include_floors : undefined;
           if (!same(v.include_areas, filterData.include_areas)) n.include_areas = v.include_areas?.length ? v.include_areas : undefined;
           this._commit(n);
@@ -493,6 +496,7 @@ class ClimateHeatmapCardEditor extends LitElement {
     count(r.fans.length, "sum_fans");
     count(r.openings.length, "sum_openings");
     count(r.covers.length, "sum_covers");
+    count(r.leaks.length, "sum_leaks");
     if (r.metrics) parts.push(this._t("only") + " " + r.metrics.map((m) => this._t(m)).join(", "));
     return parts.join(" · ");
   }
@@ -622,6 +626,7 @@ class ClimateHeatmapCardEditor extends LitElement {
         selector: { entity: { multiple: true, filter: { domain: "binary_sensor", device_class: OPENING_CLASSES } } },
       },
       { name: "covers", selector: { entity: { multiple: true, filter: { domain: "cover" } } } },
+      { name: "leaks", selector: { entity: { multiple: true, filter: { domain: "binary_sensor", device_class: "moisture" } } } },
     ];
 
     const isList = (k: string) => (LIST_KEYS as readonly string[]).includes(k);

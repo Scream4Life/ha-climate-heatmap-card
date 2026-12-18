@@ -42,6 +42,8 @@ export interface RoomConfig {
   climates?: string[];
   fans?: string[];
   openings?: string[];
+  /** Water leak sensors (binary_sensor, device class moisture). */
+  leaks?: string[];
   /** Blinds/shutters/garage doors (cover entities). */
   covers?: string[];
   indicators?: (string | IndicatorConfig)[];
@@ -105,6 +107,8 @@ export interface CardConfig {
   auto_detect?: boolean;
   /** Detect covers (blinds) in the areas. Default true. */
   detect_covers?: boolean;
+  /** Detect water leak sensors (moisture) in the areas. Default true. */
+  detect_leaks?: boolean;
   /** Show several blinds of a room as one icon (default true). */
   group_covers?: boolean;
   /** Highlight a room when a window is open while heating/cooling runs (default true). */
@@ -151,6 +155,7 @@ export interface Room {
   fans: string[];
   openings: string[];
   covers: string[];
+  leaks: string[];
   indicators: Indicator[];
   extra: ExtraValueConfig[];
   thresholds?: Thresholds;

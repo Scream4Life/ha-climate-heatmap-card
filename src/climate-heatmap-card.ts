@@ -151,6 +151,7 @@ class ClimateHeatmapCard extends LitElement {
       ...r.fans,
       ...r.openings,
       ...r.covers,
+      ...r.leaks,
       ...r.indicators.map((i) => i.entity),
       ...r.extra.map((e) => e.entity),
     ].filter(Boolean) as string[];
@@ -317,6 +318,32 @@ class ClimateHeatmapCard extends LitElement {
       background: on ? "rgba(255,255,255,0.22)" : "rgba(255,255,255,0.12)",
       glow: on ? "0 0 7px 2px rgba(77,208,225,0.85)" : undefined,
       title: s?.attributes?.friendly_name || entity,
+    });
+  }
+
+  /** Water leak sensor: always shown when wet (red, pulsing), otherwise only in the humidity view. */
+  private _leak(entity: string, metric: Metric) {
+    const s = this.hass.states[entity];
+    const st = s?.state ?? "unavailable";
+    const name = s?.attributes?.friendly_name || entity;
+    if (st === "on") {
+      return this._box({
+        entity,
+        icon: this._icon("mdi:water-alert", "#ffffff"),
+        background: "#E53935",
+        glow: "0 0 8px 2px rgba(229,57,53,0.9)",
+        title: `${name}: ${this._t("leak")}`,
+        cls: "pulse",
+      });
+    }
+    if (metric !== "humidity") return nothing;
+    const unknown = st !== "off";
+    return this._box({
+      entity,
+      icon: this._icon(unknown ? "mdi:water-off-outline" : "mdi:water-outline", "rgba(255,255,255,0.45)"),
+      background: "rgba(255,255,255,0.12)",
+      label: unknown ? "?" : undefined,
+      title: `${name}: ${unknown ? this._t("leak_unknown") : this._t("leak_dry")}`,
     });
   }
 
@@ -629,16 +656,17 @@ class ClimateHeatmapCard extends LitElement {
   private _tile(room: Room, metric: Metric) {
     const entity = room[metric];
     const value = this._fmt(entity) ?? "–";
-    const warn = this._config.window_warning !== false && this._windowWarning(room);
+    const leak = room.leaks.some((l) => this.hass.states[l]?.state === "on");
+    const warn = leak || (this._config.window_warning !== false && this._windowWarning(room));
     return html`<div
       class="tile ${warn ? "warn" : ""}"
       style="background:${this._background(room, metric)}"
-      title=${warn ? this._t("window_warning") : ""}
+      title=${leak ? this._t("leak") : warn ? this._t("window_warning") : ""}
       @click=${() => this._moreInfo(entity || room.temperature)}
     >
       <ha-icon
         class="ricon"
-        .icon=${warn ? "mdi:window-open-variant" : room.icon || "mdi:home-thermometer-outline"}
+        .icon=${leak ? "mdi:water-alert" : warn ? "mdi:window-open-variant" : room.icon || "mdi:home-thermometer-outline"}
         @click=${(e: Event) => {
           e.stopPropagation();
           this._iconTap(room, entity || room.temperature);
@@ -652,7 +680,7 @@ class ClimateHeatmapCard extends LitElement {
         ${this._ventilation(room, metric)} ${room.heaters.map((h) => this._heater(h.entity, h.valve))}
         ${room.climates.map((c) => this._ac(c))} ${room.fans.map((f) => this._fan(f))}
         ${room.indicators.map((i) => this._indicator(i))} ${room.openings.map((o) => this._opening(o))}
-        ${this._covers(room)}
+        ${this._covers(room)} ${room.leaks.map((l) => this._leak(l, metric))}
       </div>
     </div>`;
   }
@@ -955,6 +983,19 @@ class ClimateHeatmapCard extends LitElement {
     }
     .ind.grp.open {
       outline: 1px solid rgba(255, 255, 255, 0.6);
+    }
+    .ind.pulse {
+      animation: chm-pulse 1.2s ease-in-out infinite;
+    }
+    @keyframes chm-pulse {
+      50% {
+        transform: scale(1.12);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ind.pulse {
+        animation: none;
+      }
     }
     .lbl {
       position: absolute;

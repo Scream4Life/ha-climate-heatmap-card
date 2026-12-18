@@ -191,6 +191,12 @@ export function discoverRoom(
         isUsable(hass, id)
     );
 
+  const leaks =
+    override.leaks ??
+    (config.detect_leaks === false
+      ? []
+      : ents.filter((id) => domain(id) === "binary_sensor" && dc(hass, id) === "moisture" && isUsable(hass, id)));
+
   const covers =
     override.covers ??
     (config.detect_covers === false ? [] : pickCovers(hass, ents));
@@ -209,6 +215,7 @@ export function discoverRoom(
     fans,
     openings,
     covers,
+    leaks,
     indicators: normIndicators(override.indicators),
     extra: normExtra(override.extra),
     thresholds: override.thresholds,
@@ -290,6 +297,7 @@ export function discover(
     fans: e.fans || [],
     openings: e.openings || [],
     covers: e.covers || [],
+    leaks: e.leaks || [],
     indicators: normIndicators(e.indicators),
     extra: normExtra(e.extra),
     thresholds: e.thresholds,
