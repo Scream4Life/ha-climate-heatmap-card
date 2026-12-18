@@ -526,7 +526,7 @@ class ClimateHeatmapCardEditor extends LitElement {
     const sensorSel = (m: Metric) => ({
       entity: { filter: [{ domain: "sensor", device_class: METRIC_DC[m] }, { domain: "input_number" }] },
     });
-    const schema = [
+    const headSchema = [
       {
         type: "grid",
         name: "",
@@ -535,6 +535,8 @@ class ClimateHeatmapCardEditor extends LitElement {
           { name: "icon", selector: { icon: { placeholder: (autoVal("icon") as string) || "mdi:home-thermometer-outline" } } },
         ],
       },
+    ];
+    const schema = [
       { name: "temperature", label: this._t("temperature"), selector: sensorSel("temperature") },
       { name: "humidity", label: this._t("humidity"), selector: sensorSel("humidity") },
       { name: "co2", label: this._t("co2"), selector: sensorSel("co2") },
@@ -652,7 +654,7 @@ class ClimateHeatmapCardEditor extends LitElement {
           )}
         </div>
       </div>
-      ${this._form(data, schema, onForm, helpers)}
+      ${this._form({ name: data.name, icon: data.icon }, headSchema, (v) => onForm({ ...data, ...v }), helpers)}
       ${this._form(
         { icon_tap_action: value.icon_tap_action },
         [{ name: "icon_tap_action", label: this._t("room_icon_tap"), helper: "room_icon_tap_helper", selector: { ui_action: {} } }],
@@ -663,6 +665,7 @@ class ClimateHeatmapCardEditor extends LitElement {
           onChange(n);
         }
       )}
+      ${this._form(data, schema, onForm, helpers)}
       ${heaterList.length
         ? html`<div class="sub">
             <div class="sub-title"><ha-icon .icon=${"mdi:valve"}></ha-icon>${this._t("valves")}</div>
