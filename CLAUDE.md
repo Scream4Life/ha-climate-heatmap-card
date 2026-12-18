@@ -15,7 +15,7 @@ Kevin (Scream4Life) entwickelt diese Karte mit Claude. Antworten auf Deutsch.
 
 ## Regeln
 
-- Kevins Dashboards nur ändern, wenn er darum bittet. Testdashboard: `heatmap-test`. Die Karte im Klima-Dashboard (`dashboard-temperatur`) gehört ihm; bei Änderungen vorher neu lesen, er bearbeitet es oft parallel.
+- Kevins Dashboards nur ändern, wenn er darum bittet. Ein eigenes Testdashboard gibt es nicht mehr (das frühere `heatmap-test` ist gelöscht); getestet wird in der Testumgebung, live läuft die Karte im Klima-Dashboard (`dashboard-temperatur`). Es gehört Kevin; bei Änderungen vorher neu lesen, er bearbeitet es oft parallel.
 - Tags lassen sich aus Claude-Sitzungen nicht pushen; Releases laufen deshalb über den Branch `release`.
 - Ein Release-Stand muss vorher in HA getestet sein.
 
