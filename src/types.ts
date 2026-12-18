@@ -36,6 +36,8 @@ export interface RoomConfig {
   temperature?: string;
   humidity?: string;
   co2?: string;
+  /** Sensor with the absolute humidity (g/m³). Calculated from temperature and humidity when omitted. */
+  absolute_humidity?: string;
   heaters?: (string | HeaterConfig)[];
   climates?: string[];
   fans?: string[];
@@ -55,6 +57,19 @@ export interface RoomConfig {
 export interface ExtraRoomConfig extends RoomConfig {
   id?: string;
   name: string;
+}
+
+export interface VentilationConfig {
+  /** Outdoor absolute humidity sensor (g/m³), e.g. from Thermal Comfort. */
+  outdoor_absolute_humidity?: string;
+  /** Outdoor temperature and relative humidity sensors (used when no absolute sensor is set). */
+  outdoor_temperature?: string;
+  outdoor_humidity?: string;
+  /** Weather entity used when no outdoor sensors are set (default: the first weather entity). */
+  weather?: string;
+  /** Difference inside − outside in g/m³ for the yellow / red hint (default 2 / 4). */
+  warn?: number;
+  alert?: number;
 }
 
 export interface BackgroundConfig {
@@ -102,6 +117,11 @@ export interface CardConfig {
   trend_minutes?: number;
   /** Default action for a tap on a room icon (tap_action format). */
   icon_tap_action?: Record<string, unknown>;
+  /** Show the absolute humidity in the humidity view (default true). */
+  show_absolute_humidity?: boolean;
+  /** Show the "ventilate" hint in the humidity view (default true). */
+  ventilation_hint?: boolean;
+  ventilation?: VentilationConfig;
 }
 
 export interface Heater {
@@ -125,6 +145,7 @@ export interface Room {
   temperature?: string;
   humidity?: string;
   co2?: string;
+  absoluteHumidity?: string;
   heaters: Heater[];
   climates: string[];
   fans: string[];

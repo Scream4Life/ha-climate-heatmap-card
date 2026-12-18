@@ -21,6 +21,7 @@ It works **without any configuration**: rooms, floors, sensors and devices are t
 - **Open window warning**: the tile flashes red when a window is open while the room is heated or cooled
 - **Target temperature** of the running thermostats, small and grey next to the value
 - **Trend arrow** when the value changed noticeably within the last hour
+- **Absolute humidity and ventilation hint**: the humidity view shows the absolute humidity (g/m³) and a wind icon when there is clearly more water in the room air than outside (yellow: ventilating helps, red: ventilate now)
 - **Extra tiles** (“Other”) for places without an area, e.g. a server rack or the hot water tank, with your own indicators
 - **Background image** behind the tiles, with dimming and blur
 - **Visual editor** for everything, English and German
@@ -54,7 +55,7 @@ Add the card from the card picker (“Climate Heatmap Card”). It starts with a
 
 | Tab | What you can do |
 |---|---|
-| **General** | Title, initial metric, metric switch, floor grouping, secondary values, warnings, target temperature, trend, minimum tile width, tap on the room icon, background image |
+| **General** | Title, initial metric, metric switch, floor grouping, secondary values, warnings, target temperature, trend, minimum tile width, tap on the room icon, ventilation hint, background image |
 | **Rooms** | Switch rooms on or off, filter by floor or area, detect blinds. Per room: name, icon, sensors, heaters with valve sensor, air conditioners, fans, windows, blinds, extra values, indicators, metrics the room is shown for, own thresholds |
 | **Thresholds** | Colour steps per metric (“below X” with a two-colour gradient), add/remove steps, reset to default |
 | **Other** | Extra tiles with their own sensors and indicators |
@@ -112,6 +113,9 @@ All options are optional.
 | `show_trend` | bool | `true` | Show a trend arrow |
 | `trend_minutes` | number | `60` | Period for the trend |
 | `icon_tap_action` | [action](https://www.home-assistant.io/dashboards/actions/) | more-info | Action for a tap on a room icon |
+| `show_absolute_humidity` | bool | `true` | Show the absolute humidity (g/m³) in the humidity view |
+| `ventilation_hint` | bool | `true` | Show the ventilation hint in the humidity view |
+| `ventilation` | object | – | Outdoor reference for the hint: `outdoor_absolute_humidity` (sensor in g/m³) **or** `outdoor_temperature` + `outdoor_humidity`, otherwise `weather` (default: the first weather entity); `warn` / `alert` = difference inside − outside in g/m³ (default 2 / 4) |
 | `auto_detect` | bool | `true` | Detect sensors and devices from the areas |
 | `detect_covers` | bool | `true` | Detect blinds/shutters/garage doors |
 | `group_covers` | bool | `true` | Combine several blinds of a room into one icon |
@@ -131,6 +135,7 @@ All options are optional.
 |---|---|
 | `name`, `icon` | Override name and icon |
 | `temperature`, `humidity`, `co2` | Sensor entities (`""` switches a detected one off) |
+| `absolute_humidity` | Sensor with the absolute humidity (otherwise calculated) |
 | `heaters` | Thermostats; entries can be `{entity, valve}` to set the valve sensor |
 | `climates`, `fans`, `openings`, `covers` | Air conditioners, fans (fan or switch), windows/doors, blinds |
 | `extra` | Extra values: entity or `{entity, name}` |

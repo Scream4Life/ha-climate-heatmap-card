@@ -78,6 +78,9 @@ export const STRINGS: Record<string, Record<string, string>> = {
     no_rooms: "Keine Räume gefunden. Prüfe die Bereiche oder die Kartenkonfiguration.",
     window_warning: "Fenster offen, während geheizt oder gekühlt wird",
     target: "Solltemperatur",
+    ventilate: "Lüften empfohlen",
+    inside: "innen",
+    outside: "außen",
   },
   en: {
     temperature: "Temperature",
@@ -88,5 +91,8 @@ export const STRINGS: Record<string, Record<string, string>> = {
     no_rooms: "No rooms found. Check your areas or the card configuration.",
     window_warning: "Window open while heating or cooling",
     target: "Target temperature",
+    ventilate: "Ventilation recommended",
+    inside: "inside",
+    outside: "outside",
   },
 };

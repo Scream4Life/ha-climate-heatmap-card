@@ -12,6 +12,7 @@ import { EDITOR_STRINGS } from "./editor-strings";
 import type {
   BackgroundConfig,
   CardConfig,
+  VentilationConfig,
   ExtraRoomConfig,
   ExtraValueConfig,
   HeaterConfig,
@@ -320,6 +321,7 @@ class ClimateHeatmapCardEditor extends LitElement {
         }
         this._commit(n);
       })}
+      ${this._renderVentilation()}
       <div class="section">
         <div class="section-title"><ha-icon .icon=${"mdi:image-outline"}></ha-icon>${this._t("background")}</div>
         ${this._form(bgData, bgSchema, (v) => {
@@ -337,6 +339,78 @@ class ClimateHeatmapCardEditor extends LitElement {
         })}
       </div>
     `;
+  }
+
+  private _renderVentilation() {
+    const c = this._config;
+    const v: VentilationConfig = c.ventilation || {};
+    const data = {
+      ventilation_hint: c.ventilation_hint ?? true,
+      show_absolute_humidity: c.show_absolute_humidity ?? true,
+      outdoor_absolute_humidity: v.outdoor_absolute_humidity ?? "",
+      outdoor_temperature: v.outdoor_temperature ?? "",
+      outdoor_humidity: v.outdoor_humidity ?? "",
+      weather: v.weather ?? "",
+      warn: v.warn ?? 2,
+      alert: v.alert ?? 4,
+    };
+    const gm3 = { number: { min: 0.5, max: 10, step: 0.5, mode: "box", unit_of_measurement: "g/m³" } };
+    const schema = [
+      {
+        type: "grid",
+        name: "",
+        schema: [
+          { name: "ventilation_hint", helper: "ventilation_hint_helper", selector: { boolean: {} } },
+          { name: "show_absolute_humidity", helper: "show_absolute_humidity_helper", selector: { boolean: {} } },
+        ],
+      },
+      {
+        name: "outdoor_absolute_humidity",
+        helper: "outdoor_absolute_humidity_helper",
+        selector: { entity: { filter: { domain: "sensor" } } },
+      },
+      {
+        type: "grid",
+        name: "",
+        schema: [
+          { name: "outdoor_temperature", selector: { entity: { filter: { domain: "sensor", device_class: "temperature" } } } },
+          { name: "outdoor_humidity", selector: { entity: { filter: { domain: "sensor", device_class: "humidity" } } } },
+        ],
+      },
+      { name: "weather", helper: "weather_helper", selector: { entity: { filter: { domain: "weather" } } } },
+      {
+        type: "grid",
+        name: "",
+        schema: [
+          { name: "warn", selector: gm3 },
+          { name: "alert", selector: gm3 },
+        ],
+      },
+    ];
+    return html`<div class="section">
+      <div class="section-title"><ha-icon .icon=${"mdi:weather-windy"}></ha-icon>${this._t("ventilation")}</div>
+      <div class="hint">${this._t("ventilation_intro")}</div>
+      ${this._form(data, schema, (nv) => {
+        const n = clone(this._config);
+        if (!same(nv.ventilation_hint, data.ventilation_hint)) n.ventilation_hint = nv.ventilation_hint ? undefined : false;
+        if (!same(nv.show_absolute_humidity, data.show_absolute_humidity))
+          n.show_absolute_humidity = nv.show_absolute_humidity ? undefined : false;
+        const vent: VentilationConfig = { ...(n.ventilation || {}) };
+        for (const k of ["outdoor_absolute_humidity", "outdoor_temperature", "outdoor_humidity", "weather"] as const) {
+          if (same(nv[k] ?? "", data[k])) continue;
+          if (nv[k]) vent[k] = nv[k];
+          else delete vent[k];
+        }
+        for (const k of ["warn", "alert"] as const) {
+          if (same(nv[k], data[k])) continue;
+          const x = Number(nv[k]);
+          if (nv[k] === undefined || nv[k] === "" || isNaN(x) || x === (k === "warn" ? 2 : 4)) delete vent[k];
+          else vent[k] = x;
+        }
+        n.ventilation = Object.keys(vent).length ? vent : undefined;
+        this._commit(n);
+      })}
+    </div>`;
   }
 
   // ------------------------------------------------------------------ 2. rooms

@@ -128,6 +128,10 @@ class ClimateHeatmapCard extends LitElement {
       return true;
     // Only re-render when one of the watched entities changed.
     const { groups, extras } = this._data();
+    const v = this._config.ventilation || {};
+    for (const id of [v.outdoor_absolute_humidity, v.outdoor_temperature, v.outdoor_humidity, v.weather]) {
+      if (id && old.states[id] !== this.hass.states[id]) return true;
+    }
     for (const room of [...groups.flatMap((g) => g.rooms), ...extras]) {
       for (const id of this._watched(room)) {
         if (old.states[id] !== this.hass.states[id]) return true;
@@ -141,6 +145,7 @@ class ClimateHeatmapCard extends LitElement {
       r.temperature,
       r.humidity,
       r.co2,
+      r.absoluteHumidity,
       ...r.heaters.flatMap((h) => [h.entity, h.valve]),
       ...r.climates,
       ...r.fans,
@@ -510,6 +515,64 @@ class ClimateHeatmapCard extends LitElement {
       });
   }
 
+  // ---------- absolute humidity / ventilation ----------
+  private _num(v: number, d: number): string {
+    const lang = this.hass?.locale?.language || "de";
+    return v.toLocaleString(lang, { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+
+  /** Temperature in °C (converts °F). */
+  private _celsius(id?: string): number {
+    const s = id ? this.hass.states[id] : undefined;
+    const v = num(s);
+    return s?.attributes?.unit_of_measurement === "°F" ? ((v - 32) * 5) / 9 : v;
+  }
+
+  /** Absolute humidity in g/m³ from temperature (°C) and relative humidity (%) – Magnus formula. */
+  private _ah(t: number, rh: number): number {
+    if (isNaN(t) || isNaN(rh)) return NaN;
+    return (6.112 * Math.exp((17.67 * t) / (t + 243.5)) * rh * 2.1674) / (273.15 + t);
+  }
+
+  private _roomAH(room: Room): number {
+    if (room.absoluteHumidity) return num(this.hass.states[room.absoluteHumidity]);
+    return this._ah(this._celsius(room.temperature), num(this.hass.states[room.humidity as string]));
+  }
+
+  private _outdoorAH(): number {
+    const v = this._config.ventilation || {};
+    if (v.outdoor_absolute_humidity) return num(this.hass.states[v.outdoor_absolute_humidity]);
+    if (v.outdoor_temperature && v.outdoor_humidity)
+      return this._ah(this._celsius(v.outdoor_temperature), num(this.hass.states[v.outdoor_humidity]));
+    const wid = v.weather || Object.keys(this.hass.states).find((id) => id.startsWith("weather."));
+    const w = wid ? this.hass.states[wid] : undefined;
+    if (!w) return NaN;
+    let t = Number(w.attributes?.temperature);
+    if (w.attributes?.temperature_unit === "°F") t = ((t - 32) * 5) / 9;
+    return this._ah(t, Number(w.attributes?.humidity));
+  }
+
+  /** "Ventilate" hint: much more water in the room air than outside (only in the humidity view). */
+  private _ventilation(room: Room, metric: Metric) {
+    if (metric !== "humidity" || this._config.ventilation_hint === false || !room.humidity) return nothing;
+    const v = this._config.ventilation || {};
+    if (room.humidity === v.outdoor_humidity) return nothing;
+    if (room.openings.some((o) => this.hass.states[o]?.state === "on")) return nothing;
+    const inside = this._roomAH(room);
+    const outside = this._outdoorAH();
+    const d = inside - outside;
+    if (isNaN(d) || d <= (v.warn ?? 2)) return nothing;
+    const red = d > (v.alert ?? 4);
+    const rgb = red ? "229,57,53" : "255,179,0";
+    return this._box({
+      entity: room.humidity,
+      icon: this._icon("mdi:weather-windy", "#ffffff"),
+      background: `rgb(${rgb})`,
+      glow: `0 0 8px 2px rgba(${rgb},0.9)`,
+      title: `${this._t("ventilate")}: ${this._t("inside")} ${this._num(inside, 1)} g/m³ · ${this._t("outside")} ${this._num(outside, 1)} g/m³ (+${this._num(d, 1)})`,
+    });
+  }
+
   private _iconTap(room: Room, entity?: string) {
     const action = room.iconTapAction ?? this._config.icon_tap_action;
     if (!action) {
@@ -522,6 +585,10 @@ class ClimateHeatmapCard extends LitElement {
   // ---------- rendering ----------
   private _secondary(room: Room, metric: Metric): TemplateResult | typeof nothing {
     const parts: string[] = [];
+    if (metric === "humidity" && this._config.show_absolute_humidity !== false) {
+      const ah = this._roomAH(room);
+      if (!isNaN(ah)) parts.push(`${this._num(ah, 1)} g/m³`);
+    }
     if (this._config.show_secondary !== false) {
       for (const m of METRICS) {
         if (m === metric) continue;
@@ -560,7 +627,7 @@ class ClimateHeatmapCard extends LitElement {
         <div class="val"><span class="main">${value}${this._trendIcon(entity, metric)}</span>${metric === "temperature" ? this._targetLabel(room) : nothing}${this._secondary(room, metric)}</div>
       </div>
       <div class="inds">
-        ${room.heaters.map((h) => this._heater(h.entity, h.valve))}
+        ${this._ventilation(room, metric)} ${room.heaters.map((h) => this._heater(h.entity, h.valve))}
         ${room.climates.map((c) => this._ac(c))} ${room.fans.map((f) => this._fan(f))}
         ${room.indicators.map((i) => this._indicator(i))} ${room.openings.map((o) => this._opening(o))}
         ${this._covers(room)}
