@@ -48,7 +48,7 @@ Karte über die Kartenauswahl hinzufügen („Climate Heatmap Card“). Sie star
 
 | Reiter | Inhalt |
 |---|---|
-| **Allgemein** | Titel, Messgröße, Umschalter, Etagen, Nebenwerte, Warnungen, Solltemperatur, Trend, Kachel-Mindestbreite, Tipp auf das Raum-Icon, Lüftungsempfehlung, Hintergrundbild |
+| **Allgemein** | Titel, Messgröße, Umschalter, Etagen, Nebenwerte, Warnungen, Solltemperatur, Trend, Kachel-Mindestbreite, maximale Spaltenzahl, Tipp auf das Raum-Icon, Lüftungsempfehlung, Hintergrundbild |
 | **Räume** | Räume an/aus, Filter nach Etage oder Bereich, Rollo-Erkennung. Pro Raum: Name, Icon, Sensoren, Heizkörper mit Ventilsensor, Klimaanlagen, Lüfter, Fenster, Rollos, Zusatzwerte, Indikatoren, „Anzeigen bei“, eigene Schwellwerte |
 | **Schwellwerte** | Farbstufen je Messgröße („unter X“ mit zwei Verlaufsfarben), Stufen hinzufügen/löschen, auf Standard zurücksetzen |
 | **Sonstiges** | Zusätzliche Kacheln mit eigenen Sensoren und Indikatoren |

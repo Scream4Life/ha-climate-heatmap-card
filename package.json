@@ -1,6 +1,6 @@
 {
   "name": "climate-heatmap-card",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Room heatmap card for Home Assistant: temperature, humidity and CO₂ per room with heaters, air conditioners, fans, windows and blinds.",
   "type": "module",
   "license": "MIT",

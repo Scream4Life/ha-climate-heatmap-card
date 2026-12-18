@@ -759,7 +759,10 @@ class ClimateHeatmapCard extends LitElement {
     );
     const showHeadings = this._config.group_by_floor !== false;
 
-    return html`<ha-card class=${hasBg ? "has-bg" : ""} style="${this._background_style()};--chm-min:${minW}px">
+    const maxCols = Math.max(0, Math.floor(this._config.max_columns || 0));
+    // With a column limit the tile minimum grows so that no more than max_columns fit in a row.
+    const colStyle = maxCols ? `;--chm-maxw:calc((100% - ${(maxCols - 1) * 8}px) / ${maxCols})` : "";
+    return html`<ha-card class=${hasBg ? "has-bg" : ""} style="${this._background_style()};--chm-min:${minW}px${colStyle}">
       ${hasBg ? html`<div class="bg"></div>` : nothing}
       <div class="content">
         ${this._config.title || (this._config.metric_switch && available.length > 1)
@@ -882,7 +885,7 @@ class ClimateHeatmapCard extends LitElement {
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(var(--chm-min, 300px), 100%), 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(max(var(--chm-min, 300px), var(--chm-maxw, 0px)), 100%), 1fr));
       gap: 8px;
     }
     .tile {

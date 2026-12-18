@@ -113,6 +113,8 @@ export interface CardConfig {
   group_covers?: boolean;
   /** Show several windows/doors of a room as one icon (default true). */
   group_openings?: boolean;
+  /** At most this many tiles per row (0/unset = as many as fit). */
+  max_columns?: number;
   /** Highlight a room when a window is open while heating/cooling runs (default true). */
   window_warning?: boolean;
   /** Show the target temperature of thermostats/ACs next to the value (default true). */

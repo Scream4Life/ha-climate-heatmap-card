@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0
+
+### New
+- **Maximum columns** (`max_columns`): caps the number of tiles per row. Combined with a smaller `tile_min_width` (e.g. 320) a phone in landscape gets two columns while wide screens still show no more than two. Editor: *General → Maximum columns* (0 = as many as fit).
+
+### Fixed
+- Empty extra values and indicators (left over in the editor) are no longer written to the configuration.
+
 ## 0.7.0
 
 ### New

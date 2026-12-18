@@ -154,6 +154,7 @@ All options are optional.
 | `show_secondary` | bool | `true` | Show the other metrics small below the value |
 | `hide_rooms_without_metric` | bool | `true` | Hide rooms without a humidity/CO₂ sensor in those views |
 | `tile_min_width` | number (px) | `360` | Minimum width of a tile; smaller values give more columns |
+| `max_columns` | number | – | At most this many tiles per row (e.g. `2` with `tile_min_width: 320`: two columns on a phone in landscape, still two on desktop) |
 | `window_warning` | bool | `true` | Flash a tile when a window is open while heating/cooling |
 | `show_target` | bool | `true` | Show the target temperature of running thermostats/ACs |
 | `show_trend` | bool | `true` | Show a trend arrow |

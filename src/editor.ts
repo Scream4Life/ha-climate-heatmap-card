@@ -262,6 +262,7 @@ class ClimateHeatmapCardEditor extends LitElement {
       show_target: c.show_target ?? true,
       show_trend: c.show_trend ?? true,
       tile_min_width: c.tile_min_width ?? 360,
+      max_columns: c.max_columns ?? 0,
       icon_tap_action: c.icon_tap_action,
     };
     const schema = [
@@ -292,6 +293,7 @@ class ClimateHeatmapCardEditor extends LitElement {
         name: "tile_min_width",
         selector: { number: { min: 200, max: 600, step: 10, mode: "slider", unit_of_measurement: "px" } },
       },
+      { name: "max_columns", helper: "max_columns_helper", selector: { number: { min: 0, max: 6, step: 1, mode: "box" } } },
       { name: "icon_tap_action", helper: "icon_tap_action_helper", selector: { ui_action: {} } },
     ];
     const bgRaw = c.background;
@@ -317,7 +319,12 @@ class ClimateHeatmapCardEditor extends LitElement {
         const n = clone(this._config);
         for (const k of Object.keys(data) as (keyof typeof data)[]) {
           if (same(v[k], data[k])) continue;
-          (n as any)[k] = k === "title" ? (v[k] || "").trim() || undefined : isEmpty(v[k]) ? undefined : v[k];
+          (n as any)[k] =
+            k === "title"
+              ? (v[k] || "").trim() || undefined
+              : k === "max_columns"
+              ? Number(v[k]) > 0 ? Math.floor(Number(v[k])) : undefined
+              : isEmpty(v[k]) ? undefined : v[k];
         }
         this._commit(n);
       })}
@@ -681,7 +688,7 @@ class ClimateHeatmapCardEditor extends LitElement {
     const extras: ExtraValueConfig[] = (value.extra || []).map((e) => (typeof e === "string" ? { entity: e } : { ...e }));
     const setExtras = (list: ExtraValueConfig[]) => {
       const n: RoomConfig = clone(value) || {};
-      const out = list.map((e) => (e.name ? e : e.entity));
+      const out = list.filter((e) => e.entity).map((e) => (e.name ? e : e.entity));
       if (out.length) n.extra = out;
       else delete n.extra;
       onChange(n);
@@ -689,7 +696,7 @@ class ClimateHeatmapCardEditor extends LitElement {
     const inds: IndicatorConfig[] = (value.indicators || []).map((i) => (typeof i === "string" ? { entity: i } : { ...i }));
     const setInds = (list: IndicatorConfig[]) => {
       const n: RoomConfig = clone(value) || {};
-      const out = list.map((i) => {
+      const out = list.filter((i) => i.entity).map((i) => {
         const o: IndicatorConfig = { entity: i.entity };
         if (i.name) o.name = i.name;
         if (i.icon) o.icon = i.icon;
