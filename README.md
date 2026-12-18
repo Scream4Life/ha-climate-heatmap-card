@@ -20,7 +20,7 @@ It works **without any configuration**: rooms, floors, sensors and devices are t
 - **Fans, windows/doors and blinds** – several blinds of a room are combined into one icon (tap to show them all)
 - **Open window warning**: the tile flashes red when a window is open while the room is heated or cooled
 - **Target temperature** of the running thermostats, small and grey next to the value
-- **Trend arrow** when the value changed noticeably within the last hour
+- **Trend arrow**: shows the recent direction (last 20 minutes) or, if nothing moved recently, the change within the last hour
 - **Absolute humidity and ventilation hint**: the humidity view shows the absolute humidity (g/m³) and a wind icon when there is clearly more water in the room air than outside (yellow: ventilating helps, red: ventilate now)
 - **Extra tiles** (“Other”) for places without an area, e.g. a server rack or the hot water tank, with your own indicators
 - **Background image** behind the tiles, with dimming and blur

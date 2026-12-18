@@ -38,8 +38,8 @@ class ClimateHeatmapCard extends LitElement {
   declare _metric: Metric;
   declare _areaReg?: Record<string, AreaInfo>;
   declare _openCovers: Set<string>;
-  /** entity_id → value at the start of the trend window. */
-  declare _trend?: Record<string, number>;
+  /** entity_id → recorded [time ms, value] pairs within the trend window (oldest first). */
+  declare _trend?: Record<string, [number, number][]>;
   private _trendKey?: string;
   private _trendAt = 0;
 
@@ -464,49 +464,71 @@ class ClimateHeatmapCard extends LitElement {
     return html`<span class="tgt" title=${this._t("target")}>→ ${txt}°</span>`;
   }
 
+  /**
+   * Trend direction: the recent movement wins. If the value moved by at least half the
+   * threshold within the last 20 minutes, that direction is shown; otherwise the change
+   * over the whole trend window (default 60 min) must reach the full threshold.
+   */
   private _trendIcon(entity: string | undefined, metric: Metric) {
     if (this._config.show_trend === false || !entity || !this._trend) return nothing;
-    const start = this._trend[entity];
+    const rows = this._trend[entity];
     const now = num(this.hass.states[entity]);
-    if (start === undefined || isNaN(start) || isNaN(now)) return nothing;
-    const d = now - start;
+    if (!rows?.length || isNaN(now)) return nothing;
+    const at = (t: number) => {
+      let v = rows[0][1];
+      for (const [ts, x] of rows) {
+        if (ts > t) break;
+        v = x;
+      }
+      return v;
+    };
     const limit = TREND_DELTA[metric];
-    if (Math.abs(d) < limit) return nothing;
+    const mins = this._config.trend_minutes || 60;
+    const shortMins = Math.min(20, mins);
+    let d = now - at(Date.now() - shortMins * 60000);
+    let span = shortMins;
+    if (Math.abs(d) < limit / 2) {
+      d = now - rows[0][1];
+      span = mins;
+      if (Math.abs(d) < limit) return nothing;
+    }
     const lang = this.hass?.locale?.language || "de";
     const unit = this.hass.states[entity]?.attributes?.unit_of_measurement || "";
-    const delta = `${d > 0 ? "+" : "−"}${Math.abs(d).toLocaleString(lang, { maximumFractionDigits: metric === "temperature" ? 1 : 0 })} ${unit}`;
-    const mins = this._config.trend_minutes || 60;
+    const delta = `${d > 0 ? "+" : "−"}${Math.abs(d).toLocaleString(lang, { maximumFractionDigits: metric === "co2" ? 0 : 1 })} ${unit}`;
     return html`<ha-icon
       class="trend"
       .icon=${d > 0 ? "mdi:arrow-top-right" : "mdi:arrow-bottom-right"}
-      title=${`${delta} / ${mins} min`}
+      title=${`${delta} / ${span} min`}
     ></ha-icon>`;
   }
 
-  /** Loads the values at the start of the trend window (refreshed every 10 minutes). */
+  /** Loads the recorded values of the trend window (refreshed every 5 minutes). */
   private _loadTrend(entities: string[]) {
     if (this._config.show_trend === false || !this.hass?.callWS || !entities.length) return;
     const key = entities.join(",");
-    if (key === this._trendKey && Date.now() - this._trendAt < 600000) return;
+    if (key === this._trendKey && Date.now() - this._trendAt < 300000) return;
     this._trendKey = key;
     this._trendAt = Date.now();
     const mins = this._config.trend_minutes || 60;
-    const start = new Date(Date.now() - mins * 60000);
     this.hass
       .callWS({
         type: "history/history_during_period",
-        start_time: start.toISOString(),
-        end_time: new Date(start.getTime() + 15 * 60000).toISOString(),
+        start_time: new Date(Date.now() - mins * 60000).toISOString(),
         entity_ids: entities,
         minimal_response: true,
         no_attributes: true,
         significant_changes_only: false,
       })
-      .then((res: Record<string, { s: string }[]>) => {
-        const out: Record<string, number> = {};
+      .then((res: Record<string, { s: string; lu?: number; lc?: number }[]>) => {
+        const out: Record<string, [number, number][]> = {};
         for (const [id, rows] of Object.entries(res || {})) {
-          const first = (rows || []).map((r) => parseFloat(r.s)).find((v) => !isNaN(v));
-          if (first !== undefined) out[id] = first;
+          const list: [number, number][] = [];
+          for (const r of rows || []) {
+            const v = parseFloat(r.s);
+            const t = (r.lu ?? r.lc ?? 0) * 1000;
+            if (!isNaN(v)) list.push([t, v]);
+          }
+          if (list.length) out[id] = list;
         }
         this._trend = out;
       })

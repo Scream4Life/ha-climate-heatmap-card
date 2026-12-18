@@ -17,7 +17,7 @@ Die Karte funktioniert **ohne Konfiguration**: Räume, Etagen, Sensoren und Ger�
 - **Lüfter, Fenster/Türen und Rollos** – mehrere Rollos eines Raums werden zu einem Symbol zusammengefasst (Tippen zeigt alle)
 - **Warnung bei offenem Fenster**: Die Kachel blinkt rot, wenn ein Fenster offen ist, während geheizt oder gekühlt wird
 - **Solltemperatur** der laufenden Thermostate, klein und grau neben dem Istwert
-- **Trendpfeil**, wenn sich der Wert in der letzten Stunde deutlich geändert hat
+- **Trendpfeil**: zeigt die aktuelle Richtung (letzte 20 Minuten) oder, wenn sich dort nichts getan hat, die Änderung in der letzten Stunde
 - **Absolute Feuchte und Lüftungsempfehlung**: Die Feuchte-Ansicht zeigt die absolute Feuchte (g/m³) und ein Wind-Symbol, wenn innen deutlich mehr Wasser in der Luft ist als draußen (gelb: Lüften sinnvoll, rot: unbedingt lüften)
 - **Zusätzliche Kacheln** („Sonstiges“) für Orte ohne Bereich, z. B. PC-Schrank oder Warmwasser, mit eigenen Indikatoren
 - **Hintergrundbild** hinter den Kacheln, mit Abdunklung und Unschärfe

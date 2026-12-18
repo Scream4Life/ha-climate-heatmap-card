@@ -4,7 +4,7 @@ import "../src/climate-heatmap-card.ts";
 import "../src/editor.ts";
 window.TREND = window.TREND || { "sensor.temperatur_sensor_kuche_temperature": -0.8, "sensor.temperatur_schlafzimmer_avg": 0.7, "sensor.wohnzimmer_meter_pro_co2_d99c_temperatur": 0.1 };
 const mock = await (await fetch("mock.json")).json();
-const hass = () => ({ ...mock, locale: { language: "de" }, language: "de", callWS: async (m) => (m.type === "history/history_during_period" ? Object.fromEntries((m.entity_ids || []).map((id) => [id, [{ s: String((parseFloat(mock.states[id]?.state) || 0) + (window.TREND?.[id] ?? 0)) }]])) : []) });
+const hass = () => ({ ...mock, locale: { language: "de" }, language: "de", callWS: async (m) => (m.type === "history/history_during_period" ? Object.fromEntries((m.entity_ids || []).map((id) => [id, window.HIST?.[id] ? window.HIST[id].map(([ago, v]) => ({ s: String(v), lu: (Date.now() - ago * 60000) / 1000 })) : [{ s: String((parseFloat(mock.states[id]?.state) || 0) + (window.TREND?.[id] ?? 0)), lu: (Date.now() - 60 * 60000) / 1000 }]])) : []) });
 window.deep = (sel, root = document) => {
   const out = [];
   const walk = (r) => { r.querySelectorAll("*").forEach((el) => { if (el.matches(sel)) out.push(el); if (el.shadowRoot) walk(el.shadowRoot); }); };
