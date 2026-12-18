@@ -1,0 +1,21 @@
+# Changelog
+
+## 0.5.1
+
+### New
+- **Absolute humidity** in the humidity view (g/m³), calculated per room from temperature and relative humidity (Magnus formula, same as the Thermal Comfort integration) – or taken from a sensor per room (`absolute_humidity`).
+- **Ventilation hint** in the humidity view: a wind icon when the room air holds clearly more water than the outside air – yellow from +2 g/m³, red from +4 g/m³ (adjustable). Hidden while a window of the room is open. Outdoor value from a sensor (e.g. Thermal Comfort), from outdoor temperature + humidity, or from a weather entity.
+- Editor: new section *General → Ventilation hint*.
+
+### Changed
+- **Trend arrow** follows the recent movement: a change of at least half the threshold within the last 20 minutes decides the direction; otherwise the change within the last hour (full threshold) counts. Before, a value that had dropped and was rising again could still show a falling arrow.
+
+## 0.4.1
+
+First release.
+
+- Room heatmap for temperature, humidity and CO₂ with automatic setup from areas and floors
+- Heaters (valve opening), air conditioners (fan speed), fans, windows/doors and blinds (grouped per room)
+- Open window warning, target temperature, trend arrow, configurable tap action on the room icon (per room)
+- Extra tiles, own colour thresholds, background image
+- Visual editor (English/German)

@@ -39,5 +39,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp dist/single/climate-heatmap-card.js climate-heatmap-card.js
-          gh release create "${{ steps.version.outputs.tag }}" climate-heatmap-card.js \
-            --target "$GITHUB_SHA" --title "${{ steps.version.outputs.tag }}" --generate-notes
+          # Release notes: the section of this version in CHANGELOG.md (if there is one)
+          v="${{ steps.version.outputs.tag }}"
+          awk -v ver="## ${v#v}" '$0==ver{f=1;next} /^## /{f=0} f' CHANGELOG.md > notes.md || true
+          if [ -s notes.md ]; then notes=(--notes-file notes.md); else notes=(--generate-notes); fi
+          gh release create "$v" climate-heatmap-card.js \
+            --target "$GITHUB_SHA" --title "$v" "${notes[@]}"
