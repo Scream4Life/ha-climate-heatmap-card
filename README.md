@@ -164,7 +164,7 @@ npm run build   # dist/climate-heatmap-card.js (+ lazily loaded editor) and dist
 
 The `test/` folder contains a headless-browser test bench with Home Assistant stand-ins, see [test/README.md](test/README.md).
 
-Releases are built by GitHub Actions when a tag `vX.Y.Z` matching `package.json` is pushed.
+Releases are published deliberately: raise the version in `package.json`, then push `main` to the `release` branch (`git push origin main:release`). GitHub Actions builds the card and creates the release `vX.Y.Z` with `climate-heatmap-card.js`.
 
 ## License
 
