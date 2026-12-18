@@ -1,0 +1,31 @@
+{
+  "name": "climate-heatmap-card",
+  "version": "0.4.0",
+  "description": "Room heatmap card for Home Assistant: temperature, humidity and CO₂ per room with heaters, air conditioners, fans, windows and blinds.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Scream4Life",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Scream4Life/ha-climate-heatmap-card"
+  },
+  "keywords": [
+    "home-assistant",
+    "lovelace",
+    "custom-card",
+    "heatmap",
+    "climate"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "tsc -p ."
+  },
+  "dependencies": {
+    "lit": "^3.3.3"
+  },
+  "devDependencies": {
+    "@mdi/js": "^7.4.47",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}

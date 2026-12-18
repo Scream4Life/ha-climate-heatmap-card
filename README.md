@@ -1,0 +1,171 @@
+# Climate Heatmap Card
+
+[![HACS Custom](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://hacs.xyz)
+[![Release](https://img.shields.io/github/v/release/Scream4Life/ha-climate-heatmap-card)](https://github.com/Scream4Life/ha-climate-heatmap-card/releases)
+
+A Home Assistant dashboard card that shows every room as a coloured tile – temperature, humidity or CO₂ at a glance – together with what is happening in the room: heaters (filled by valve opening), air conditioners (filled by fan speed), fans, windows and blinds.
+
+It works **without any configuration**: rooms, floors, sensors and devices are taken from your areas. Everything can be adjusted in the visual editor, no YAML needed.
+
+🇩🇪 [Deutsche Anleitung](README.de.md)
+
+![Climate Heatmap Card](docs/images/card-dark.png)
+
+## Features
+
+- **Automatic setup** from your areas and floors, grouped by floor (optional)
+- **Temperature, humidity and CO₂** with a switch, colour steps you can change globally or per room
+- **Heaters** filled by valve opening, glowing while heating; the valve sensor is found automatically
+- **Air conditioners** filled by fan speed, coloured by mode, “A” for auto
+- **Fans, windows/doors and blinds** – several blinds of a room are combined into one icon (tap to show them all)
+- **Open window warning**: the tile flashes red when a window is open while the room is heated or cooled
+- **Target temperature** of the running thermostats, small and grey next to the value
+- **Trend arrow** when the value changed noticeably within the last hour
+- **Extra tiles** (“Other”) for places without an area, e.g. a server rack or the hot water tank, with your own indicators
+- **Background image** behind the tiles, with dimming and blur
+- **Visual editor** for everything, English and German
+
+<p>
+  <img src="docs/images/card-mobile.png" width="320" alt="Mobile view">
+  <img src="docs/images/card-humidity.png" width="480" alt="Humidity view">
+</p>
+
+## Installation
+
+### Marketplace / HACS (recommended)
+
+[![Open your Home Assistant instance and open this repository.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Scream4Life&repository=ha-climate-heatmap-card&category=plugin)
+
+Or by hand:
+
+1. Open the **Marketplace** (Home Assistant 2026.11 and later: *Settings → Marketplace*; older versions: *HACS*).
+2. Add `https://github.com/Scream4Life/ha-climate-heatmap-card` as a custom repository of type **Dashboard**.
+3. Install **Climate Heatmap Card** and reload the browser.
+
+### Manual
+
+1. Download `climate-heatmap-card.js` from the [latest release](https://github.com/Scream4Life/ha-climate-heatmap-card/releases/latest).
+2. Copy it to `config/www/climate-heatmap-card.js`.
+3. Add a dashboard resource: *Settings → Dashboards → ⋮ → Resources → Add*, URL `/local/climate-heatmap-card.js?v=1`, type **JavaScript module**. Increase `v` after every update.
+
+## Usage
+
+Add the card from the card picker (“Climate Heatmap Card”). It starts with automatic detection; open the editor to adjust it:
+
+| Tab | What you can do |
+|---|---|
+| **General** | Title, initial metric, metric switch, floor grouping, secondary values, warnings, target temperature, trend, minimum tile width, tap on the room icon, background image |
+| **Rooms** | Switch rooms on or off, filter by floor or area, detect blinds. Per room: name, icon, sensors, heaters with valve sensor, air conditioners, fans, windows, blinds, extra values, indicators, metrics the room is shown for, own thresholds |
+| **Thresholds** | Colour steps per metric (“below X” with a two-colour gradient), add/remove steps, reset to default |
+| **Other** | Extra tiles with their own sensors and indicators |
+
+### Minimal YAML
+
+```yaml
+type: custom:climate-heatmap-card
+```
+
+### Example
+
+```yaml
+type: custom:climate-heatmap-card
+title: Climate
+tile_min_width: 300
+exclude_areas: [pool]
+rooms:
+  garden:
+    metrics: [temperature]          # only show it for temperature
+    extra:
+      - entity: sensor.boiler_outdoor_temperature
+        name: Boiler
+  living_room:
+    icon_tap_action:
+      action: navigate
+      navigation_path: /dashboard-climate/living-room
+extras:
+  - name: Server rack
+    icon: mdi:desktop-tower
+    temperature: sensor.rack_temperature
+    fans: [switch.rack_fan]
+    indicators:
+      - entity: sensor.nas_status
+        icon: mdi:nas
+        active_states: [up]
+        color: "#29B6F6"
+```
+
+## Configuration
+
+All options are optional.
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `title` | string | – | Card title |
+| `metric` | `temperature` \| `humidity` \| `co2` | `temperature` | Metric shown first |
+| `metric_switch` | bool | `true` | Show the metric switch |
+| `group_by_floor` | bool | `true` | Group rooms by floor (floor order of Home Assistant) |
+| `show_secondary` | bool | `true` | Show the other metrics small below the value |
+| `hide_rooms_without_metric` | bool | `true` | Hide rooms without a humidity/CO₂ sensor in those views |
+| `tile_min_width` | number (px) | `360` | Minimum width of a tile; smaller values give more columns |
+| `window_warning` | bool | `true` | Flash a tile when a window is open while heating/cooling |
+| `show_target` | bool | `true` | Show the target temperature of running thermostats/ACs |
+| `show_trend` | bool | `true` | Show a trend arrow |
+| `trend_minutes` | number | `60` | Period for the trend |
+| `icon_tap_action` | [action](https://www.home-assistant.io/dashboards/actions/) | more-info | Action for a tap on a room icon |
+| `auto_detect` | bool | `true` | Detect sensors and devices from the areas |
+| `detect_covers` | bool | `true` | Detect blinds/shutters/garage doors |
+| `group_covers` | bool | `true` | Combine several blinds of a room into one icon |
+| `include_floors` / `exclude_floors` | list | – | Floor ids to show / hide |
+| `include_areas` / `exclude_areas` | list | – | Area ids to show (in this order) / hide |
+| `rooms` | map | – | Per-room settings, key = area id (see below) |
+| `extras` | list | – | Extra tiles (same options as a room, plus required `name`) |
+| `extras_title` | string | “Other” | Heading of the extra tiles |
+| `thresholds` | map | see below | Colour steps per metric |
+| `background` | string \| object | – | Image URL, or `{image, dim (0–1), blur (px), size, position}` |
+| `opening_classes` | list | window, door, opening, garage_door | Device classes counted as windows |
+| `ac_levels` / `ac_level_max` | map / number | built-in | Map AC fan modes to fill levels |
+
+### Room options (`rooms.<area_id>` and `extras[]`)
+
+| Option | Description |
+|---|---|
+| `name`, `icon` | Override name and icon |
+| `temperature`, `humidity`, `co2` | Sensor entities (`""` switches a detected one off) |
+| `heaters` | Thermostats; entries can be `{entity, valve}` to set the valve sensor |
+| `climates`, `fans`, `openings`, `covers` | Air conditioners, fans (fan or switch), windows/doors, blinds |
+| `extra` | Extra values: entity or `{entity, name}` |
+| `indicators` | Extra icons: entity or `{entity, icon, name, color, active_states}` |
+| `metrics` | Metrics the room is shown for, e.g. `[temperature]` |
+| `thresholds` | Own colour steps |
+| `icon_tap_action` | Action for a tap on this room's icon |
+| `hide` | Hide the room |
+
+### Thresholds
+
+The first step whose `below` is larger than the value sets the colour. The last step has no `below`.
+
+```yaml
+thresholds:
+  temperature:
+    - below: 18
+      color: ["#0D47A1", "#42A5F5"]
+    - below: 22
+      color: ["#1B5E20", "#66BB6A"]
+    - color: ["#BF360C", "#FF7043"]
+```
+
+## Development
+
+```bash
+npm ci
+npm run check   # type check
+npm run build   # dist/climate-heatmap-card.js (+ lazily loaded editor) and dist/single/ (one file, used for releases)
+```
+
+The `test/` folder contains a headless-browser test bench with Home Assistant stand-ins, see [test/README.md](test/README.md).
+
+Releases are built by GitHub Actions when a tag `vX.Y.Z` matching `package.json` is pushed.
+
+## License
+
+[MIT](LICENSE)

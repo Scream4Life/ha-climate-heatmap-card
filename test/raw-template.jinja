@@ -1,0 +1,14 @@
+{%- set ns = namespace(out={}) -%}
+{%- set extra = ['sensor.openweathermap_temperatur','sensor.openweathermap_luftfeuchtigkeit'] -%}
+{%- for s in states -%}
+{%- set e = s.entity_id -%}{%- set d = s.domain -%}{%- set dc = s.attributes.device_class | default('') -%}
+{%- set ar = area_id(e) -%}
+{%- set ok = (d in ['climate','fan','cover']) or (d=='binary_sensor' and dc in ['window','door','opening','garage_door']) or (d=='sensor' and (dc in ['temperature','humidity','carbon_dioxide'] or s.attributes.unit_of_measurement=='%')) -%}
+{%- if (ar and ok) or e in extra -%}
+{%- set keep = ['friendly_name','device_class','unit_of_measurement','hvac_modes','hvac_action','fan_mode','fan_modes','icon','current_temperature','temperature','valve_position','pi_heating_demand','percentage','current_position','min_temp'] -%}
+{%- set ns2 = namespace(a={}) -%}
+{%- for k in keep -%}{%- if k in s.attributes -%}{%- set ns2.a = dict(ns2.a, **{k: s.attributes[k]}) -%}{%- endif -%}{%- endfor -%}
+{%- set ns.out = dict(ns.out, **{e: {'s': s.state, 'a': ns2.a, 'd': device_id(e), 'ar': ar}}) -%}
+{%- endif -%}
+{%- endfor -%}
+{{ ns.out | tojson }}

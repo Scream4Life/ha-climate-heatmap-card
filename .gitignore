@@ -1,0 +1,8 @@
+node_modules/
+dist/
+# test data with real Home Assistant states (see test/README.md)
+test/raw.json
+test/mock.json
+test/*.bundle.js
+test/_h_*.js
+test/climate-heatmap-card-editor.js
