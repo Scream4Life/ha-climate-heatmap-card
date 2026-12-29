@@ -1,5 +1,5 @@
 import { LitElement, html, css, nothing, TemplateResult } from "lit";
-import { DEFAULT_THRESHOLDS } from "./defaults";
+import { defaultThresholds } from "./defaults";
 import {
   AreaInfo,
   buildIndex,
@@ -843,7 +843,7 @@ class ClimateHeatmapCardEditor extends LitElement {
         <div class="sub-title"><ha-icon .icon=${"mdi:palette-outline"}></ha-icon>${this._t("own_thresholds")}</div>
         ${METRICS.map((m) => {
           const own = value.thresholds?.[m];
-          const base = this._config.thresholds?.[m] || DEFAULT_THRESHOLDS[m];
+          const base = this._config.thresholds?.[m] || defaultThresholds(m, this._fahrenheit);
           return html`<div class="th-room">
             <label class="switch-row">
               ${this._switch(!!own, (on) => setTh(m, on ? clone(base) : undefined))}
@@ -899,11 +899,16 @@ class ClimateHeatmapCardEditor extends LitElement {
     </div>`;
   }
 
+  /** Home Assistant is set to °F: suggest temperature steps in °F. */
+  private get _fahrenheit(): boolean {
+    return (this.hass as any)?.config?.unit_system?.temperature === "°F";
+  }
+
   // ------------------------------------------------------------------ 3. thresholds
   private _renderThresholds() {
     const m = this._thMetric;
     const own = this._config.thresholds?.[m];
-    const steps = own || DEFAULT_THRESHOLDS[m];
+    const steps = own || defaultThresholds(m, this._fahrenheit);
     const set = (s: ThresholdStep[] | undefined) => {
       const n = clone(this._config);
       const th = { ...(n.thresholds || {}) };
@@ -932,7 +937,7 @@ class ClimateHeatmapCardEditor extends LitElement {
   }
 
   private _unit(m: Metric) {
-    return m === "temperature" ? "°C" : m === "humidity" ? "%" : "ppm";
+    return m === "temperature" ? (this._fahrenheit ? "°F" : "°C") : m === "humidity" ? "%" : "ppm";
   }
 
   /** Step list editor ("below X" + two gradient colours). */

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.1
+
+### Fixed
+- **Fahrenheit**: the default temperature steps were Celsius values compared with the raw sensor value, so on a °F system a 70 °F room showed the hottest colour. With a °F sensor the defaults are now converted (64/68/72/75/84 °F), the trend threshold is scaled, and the editor suggests and labels steps in °F when Home Assistant uses Fahrenheit. Your own steps are kept as written, in the sensor's unit. Thanks for the suggestion in the HACS review.
+
 ## 0.8.0
 
 ### New

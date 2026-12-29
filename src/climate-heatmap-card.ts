@@ -2,7 +2,7 @@ import { LitElement, html, css, nothing, PropertyValues, TemplateResult } from "
 import {
   DEFAULT_AC_LEVELS,
   DEFAULT_AC_LEVEL_MAX,
-  DEFAULT_THRESHOLDS,
+  defaultThresholds,
   MODE_RGB,
   STRINGS,
   UNAVAILABLE_COLOR,
@@ -172,7 +172,9 @@ class ClimateHeatmapCard extends LitElement {
   }
 
   private _steps(room: Room, metric: Metric): ThresholdStep[] {
-    return room.thresholds?.[metric] || this._config.thresholds?.[metric] || DEFAULT_THRESHOLDS[metric];
+    // Own steps are written in the sensor's unit; the defaults follow a °F sensor.
+    const unit = this.hass.states[room[metric] as string]?.attributes?.unit_of_measurement;
+    return room.thresholds?.[metric] || this._config.thresholds?.[metric] || defaultThresholds(metric, unit === "°F");
   }
 
   private _background(room: Room, metric: Metric): string {
@@ -544,7 +546,8 @@ class ClimateHeatmapCard extends LitElement {
       }
       return v;
     };
-    const limit = TREND_DELTA[metric];
+    const isF = this.hass.states[entity]?.attributes?.unit_of_measurement === "°F";
+    const limit = TREND_DELTA[metric] * (metric === "temperature" && isF ? 1.8 : 1);
     const mins = this._config.trend_minutes || 60;
     const shortMins = Math.min(20, mins);
     let d = now - at(Date.now() - shortMins * 60000);

@@ -198,6 +198,8 @@ All options are optional.
 
 The first step whose `below` is larger than the value sets the colour. The last step has no `below`.
 
+Own steps are compared in the sensor's unit. The default temperature steps are 18/20/22/24/29 °C; with a °F sensor they become 64/68/72/75/84 °F automatically.
+
 ```yaml
 thresholds:
   temperature:

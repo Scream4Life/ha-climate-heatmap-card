@@ -25,6 +25,16 @@ export const DEFAULT_THRESHOLDS: Record<Metric, ThresholdStep[]> = {
   ],
 };
 
+/** Celsius → Fahrenheit, rounded to whole degrees. */
+const toF = (c: number) => Math.round((c * 9) / 5 + 32);
+
+/** Default steps for a metric; temperature steps in °F when `fahrenheit` is set. */
+export function defaultThresholds(metric: Metric, fahrenheit = false): ThresholdStep[] {
+  const steps = DEFAULT_THRESHOLDS[metric];
+  if (metric !== "temperature" || !fahrenheit) return steps;
+  return steps.map((s) => (s.below === undefined ? s : { ...s, below: toF(s.below) }));
+}
+
 export const UNAVAILABLE_COLOR: [string, string] = ["#555555", "#888888"];
 
 /** fan_mode → level (1..AC_LEVEL_MAX). "auto" is handled separately. */
